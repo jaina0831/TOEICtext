@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>測驗服務專區 - 模擬</title>
+    <style>
+        /* ==================== 基礎佈局 ==================== */
+        body {
+            font-family: Arial, "Microsoft JhengHei", sans-serif;
+            margin: 0; padding: 0;
+            background-color: #ffffff;
+        }
+
+        .header {
+            background-color: #003366;
+            color: white;
+            padding: 12px 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+        }
+
+        .container {
+            padding: 20px 15px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* ==================== 登入介面優化 (精準還原截圖) ==================== */
+        .login-box {
+            background-color: #f2f2f2; /* 淺灰色背景框 */
+            padding: 30px 20px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .login-title {
+            text-align: center;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .avatar-circle {
+            width: 120px;
+            height: 120px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+        }
+
+        .avatar-circle img {
+            width: 80%;
+            opacity: 0.3;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #ccc;
+            border-radius: 2px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+
+        .captcha-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .captcha-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 2px;
+        }
+
+        .captcha-img-box {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to bottom, #0088cc, #0055aa);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .login-sub-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .sub-btn {
+            flex: 1;
+            padding: 12px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        /* 詐騙提醒聲明 */
+        .fraud-alert {
+            background-color: #ffff00; /* 鮮黃色 */
+            border: 2px solid #000;
+            margin-top: 25px;
+            padding: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .fraud-tag {
+            background-color: #cc0000;
+            color: white;
+            padding: 2px 5px;
+            font-weight: bold;
+            font-size: 0.9em;
+            white-space: nowrap;
+        }
+
+        .fraud-text {
+            font-weight: bold;
+            font-size: 0.95em;
+            line-height: 1.4;
+        }
+
+        /* ==================== 成績與申請區塊保持不變 ==================== */
+        .result-container { background-color: #f2f2f2; padding: 20px; border-radius: 4px; margin-bottom: 25px; text-align: center; }
+        .title-dashed-box { border: 1px dashed #999; padding: 10px; margin-bottom: 15px; display: inline-block; width: 90%; }
+        .title-main, .title-sub { display: block; font-size: 0.95em; font-weight: bold; }
+        .score-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .score-table td { padding: 12px 10px; border-bottom: 1px solid #ddd; }
+        .score-val { text-align: right; font-weight: bold; font-size: 1.2em; }
+        .val-listening { color: #007bff; }
+        .val-reading { color: #3399ff; }
+        .val-total { color: #dc3545; }
+        .clock-icon { width: 80px; height: 80px; border: 5px solid #ccc; border-radius: 50%; margin: 15px auto; position: relative; }
+        .clock-icon::after { content: ""; position: absolute; width: 30px; height: 5px; background: #ccc; top: 50%; left: 50%; transform-origin: left; transform: rotate(-90deg); }
+        .app-section h4 { color: #0056b3; border-bottom: 1px solid #eee; padding-bottom: 10px; text-align: left; }
+        .app-grid { display: flex; gap: 10px; }
+        .app-card { flex: 1; border: 1px solid #e0e0e0; border-radius: 4px; padding: 12px; text-align: center; background: linear-gradient(to bottom, #ffffff 0%, #f7f7f7 100%); }
+        .app-icon-container { height: 60px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+        .app-icon-container img { max-width: 80px; max-height: 100%; }
+        .app-time { font-size: 0.9em; font-weight: bold; color: #000; margin: 8px 0; }
+        .app-price { font-weight: bold; color: #000; font-size: 0.9em; }
+        .price-red { color: #dc3545; }
+        .note-red { color: #dc3545; font-size: 0.85em; margin-top: 20px; border-top: 1px dashed #ccc; padding-top: 15px; }
+        .list-notes { background: #fff; padding: 15px; border: 1px solid #ddd; font-size: 0.82em; line-height: 1.6; margin-bottom: 20px; }
+        .exam-item { background: #fff; padding: 15px; border: 1px solid #003366; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .footer { text-align: center; font-size: 11px; color: #999; margin: 30px 0; }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <div id="login-page" class="page active">
+            <div class="header"><span>✕</span> <span style="font-size:1.1em; font-weight:bold;">測驗服務專區</span> <span>&#9776;</span></div>
+            <div class="container">
+                <div class="login-title">會員登入</div>
+                
+                <div class="login-box">
+                    <div class="avatar-circle">
+                        <svg viewBox="0 0 24 24" width="80" height="80" fill="#ccc"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    </div>
+
+                    <input type="text" class="login-input" placeholder="帳號 (身份證字號)">
+                    <input type="password" class="login-input" placeholder="密碼">
+                    
+                    <div class="captcha-row">
+                        <input type="text" class="captcha-input" placeholder="驗證碼">
+                        <div class="captcha-img-box">
+                            <img src="https://via.placeholder.com/80x35?text=5813" alt="5813" style="border:1px solid #ccc;">
+                            <span style="color:#0088cc; font-size:1.2em;">↻</span>
+                        </div>
+                    </div>
+
+                    <button class="login-btn" onclick="navigateTo('query-list')">登入</button>
+
+                    <div class="login-sub-btns">
+                        <button class="sub-btn">會員註冊</button>
+                        <button class="sub-btn">忘記密碼</button>
+                    </div>
+                </div>
+
+                <div class="fraud-alert">
+                    <div class="fraud-tag">小心!!</div>
+                    <div class="fraud-text">電話詐騙重要提醒聲明</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="query-list" class="page">
+            <div class="header"><span onclick="navigateTo('login-page')">🏠</span> <span style="font-size:1.1em; font-weight:bold;">測驗服務專區</span> <span>&#9776;</span></div>
+            <div class="container">
+                <div style="text-align:center; font-weight:bold; margin-bottom:15px; font-size:1.1em;">成績查詢</div>
+                <div class="list-notes">
+    1. 網路查詢成績期限：開放成績查詢日起14天。<br>
+    2. 測驗紀錄保留2年(自測驗日起算)。<br>
+    3. 考生測驗當日全程參與，且無違反考試規則情事，寄發之"免費成績證明文件"項目如下：<br>
+    <ul style="list-style: none; padding-left: 0; margin-top: 10px;">
+        <li style="margin-bottom: 8px;">
+            ●成績單：<i>TOEIC</i><sup>®</sup>Listening and Reading Test、
+            <i>TOEIC</i><sup>®</sup>Listening Test、
+            <i>TOEIC</i><sup>®</sup>Speaking and Writing Tests、
+            <i>TOEIC</i><sup>®</sup>Speaking Test、
+            <i>TOEIC Bridge</i><sup>®</sup>Listening and Reading Test、
+            <i>TOEIC Bridge</i><sup>®</sup>Speaking and Writing Tests、
+            <i>TOEIC Bridge</i><sup>®</sup>Speaking Test、
+            <i>TOEFL ITP</i><sup>®</sup>Tests、
+            <i>TOEIC</i><sup>®</sup>Listening Test、
+            <i>TOEIC</i><sup>®</sup>Reading Test。
+        </li>
+        <li>
+            ●成績單與證書：<i>TOEFL Junior</i><sup>®</sup>Standard Test。
+        </li>
+    </ul>
+</div>
+                <div class="exam-item" onclick="showScore('2024/12/29')">
+                    <div><b>TOEIC® L&R Test</b><br><small>2024/12/29</small></div>
+                    <div style="color:#003366;">&#9654;</div>
+                </div>
+                <div class="exam-item" onclick="showScore('2025/11/30')">
+                    <div><b>TOEIC® L&R Test</b><br><small>2025/11/30</small></div>
+                    <div style="color:#003366;">&#9654;</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="result-page" class="page">
+            <div class="header"><span onclick="navigateTo('query-list')">&lt;</span> <span style="font-size:1.1em; font-weight:bold;">測驗服務專區</span> <span>&#9776;</span></div>
+            <div class="container">
+                <div style="text-align:center; font-weight:bold; margin-bottom:15px; font-size:1.1em;">成績查詢</div>
+                
+                <div class="result-container">
+                    <div class="title-dashed-box">
+                        <span class="title-main"><i>TOEIC</i><sup>®</sup> Listening and Reading Test</span>
+                        <span class="title-sub">考試成績</span>
+                    </div>
+                    <div id="score-display-area"></div>
+                </div>
+
+                <div class="app-section">
+                    <h4>申請證書/補發成績單</h4>
+                    <div class="app-grid">
+                        <div class="app-card">
+                            <div class="app-icon-container"><img src="20251216_135841.jpg"></div>
+                            <div class="app-time" id="cert-time">7個工作天</div>
+                            <div class="app-price">NT$ <span class="price-red" id="cert-price">600</span></div>
+                        </div>
+                        <div class="app-card">
+                            <div class="app-icon-container"><img src="20251216_135911.jpg"></div>
+                            <div class="app-time" id="score-time">7個工作天</div>
+                            <div class="app-price">NT$ <span class="price-red" id="score-price">200</span></div>
+                        </div>
+                    </div>
+                    <div class="note-red">
+                        <strong>注意事項</strong><br>
+                        1. 處理時間自確認款項後的下一個工作天開始計算。<br>
+                        2. 欲申請證書/補發成績單急件(三個工作天)，請至 "電腦版" 測驗服務專區。
+                    </div>
+                </div>
+            </div>
+            <div class="footer">Copyright©2016 CHUN SHIN LIMITED. All Rights Reserved.</div>
+        </div>
+    </div>
+
+    <script>
+        function navigateTo(pId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pId).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function showScore(date) {
+            const area = document.getElementById('score-display-area');
+            const certT = document.getElementById('cert-time');
+            const scoreT = document.getElementById('score-time');
+
+            if (date === '2024/12/29') {
+                area.innerHTML = `<div class="clock-icon"></div><div style="color:#666; font-size:0.9em;">本場次測驗查詢成績目前未開放。</div>`;
+                certT.innerText = "7個工作天";
+                scoreT.innerText = "7個工作天";
+            } else {
+                area.innerHTML = `
+                    <table class="score-table">
+                        <tr><td>聽力</td><td class="score-val val-listening">380</td></tr>
+                        <tr><td>閱讀</td><td class="score-val val-reading">360</td></tr>
+                        <tr><td style="color:red; font-weight:bold;">總分</td><td class="score-val val-total">740</td></tr>
+                    </table>`;
+                certT.innerText = "15個工作天";
+                scoreT.innerText = "10個工作天";
+            }
+            navigateTo('result-page');
+        }
+    </script>
+</body>
+</html>
